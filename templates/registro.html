@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Usuario | Luxury Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-card: #141414;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --border-color: #2a2a2a;
+            --accent-color: #c9a96e;
+            --accent-hover: #d4b87a;
+            --input-bg: #1e1e1e;
+            --input-border: #333333;
+            --danger-color: #dc3545;
+            --success-color: #198754;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Efecto de partículas de fondo */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(201, 169, 110, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(201, 169, 110, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+        }
+
+        /* Logo o marca */
+        .brand-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .brand-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent-color) 0%, #8b6914 100%);
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 30px rgba(201, 169, 110, 0.3);
+        }
+
+        .brand-icon i {
+            font-size: 28px;
+            color: #1a1a1a;
+        }
+
+        .brand-name {
+            font-size: 2rem;
+            font-weight: 300;
+            color: var(--text-primary);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .brand-name span {
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .brand-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        /* Card principal */
+        .elegant-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .elegant-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header-custom {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .card-header-custom::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 2px;
+            background: var(--accent-color);
+        }
+
+        .card-header-custom h3 {
+            color: var(--text-primary);
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 1.5rem;
+            margin: 0;
+        }
+
+        .card-body-custom {
+            padding: 35px 30px;
+        }
+
+        /* Estilos de formulario */
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-label {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            display: block;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .form-control {
+            background-color: var(--input-bg);
+            border: 2px solid var(--input-border);
+            color: var(--text-primary);
+            padding: 12px 15px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .form-control:focus {
+            background-color: #252525;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.1);
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .form-control::placeholder {
+            color: #666;
+            font-style: italic;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 15px;
+            top: 40px;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            pointer-events: none;
+            transition: color 0.3s ease;
+        }
+
+        .form-control:focus + .input-icon {
+            color: var(--accent-color);
+        }
+
+        /* Botón de submit */
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent-color) 0%, #8b6914 100%);
+            border: none;
+            color: #1a1a1a;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(135deg, var(--accent-hover) 0%, #9e7a20 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(201, 169, 110, 0.3);
+        }
+
+        .btn-submit:hover::before {
+            left: 100%;
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        /* Link de login */
+        .login-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .login-link:hover {
+            color: var(--accent-color);
+        }
+
+        .divider {
+            width: 100%;
+            height: 1px;
+            background: var(--border-color);
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .divider::before {
+            content: '○';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--bg-card);
+            padding: 0 15px;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        /* Alertas personalizadas */
+        .alert-custom {
+            border: none;
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .alert-danger {
+            background: rgba(220, 53, 69, 0.1);
+            border-left: 4px solid var(--danger-color);
+            color: #f8d7da;
+        }
+
+        .alert-success {
+            background: rgba(25, 135, 84, 0.1);
+            border-left: 4px solid var(--success-color);
+            color: #d1e7dd;
+        }
+
+        .btn-close-white {
+            filter: invert(1);
+        }
+
+        /* Responsive */
+        @media (max-width: 576px) {
+            .card-body-custom {
+                padding: 25px 20px;
+            }
+            
+            .brand-name {
+                font-size: 1.5rem;
+            }
+            
+            .main-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Sección de marca -->
+        <div class="brand-section">
+            <div class="brand-icon">
+                <i class="bi bi-gem"></i>
+            </div>
+            <div class="brand-name">Luxury <span>Store</span></div>
+            <div class="brand-subtitle">Exclusive Collection</div>
+        </div>
+
+        <!-- Card de registro -->
+        <div class="elegant-card">
+            <div class="card-header-custom">
+                <h3>Crear Cuenta</h3>
+            </div>
+            <div class="card-body-custom">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert-custom alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                                <i class="bi bi-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }} me-2"></i>
+                                {{ message }}
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                <form method="POST">
+                    <div class="form-group">
+                        <label for="nombre" class="form-label">Nombre Completo</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" placeholder="Ingresa tu nombre completo" required>
+                        <i class="bi bi-person input-icon"></i>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="usuario" class="form-label">Nombre de Usuario</label>
+                        <input type="text" class="form-control" id="usuario" name="usuario" placeholder="Elige un nombre de usuario" required>
+                        <i class="bi bi-person-badge input-icon"></i>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="celular" class="form-label">Celular</label>
+                        <input type="tel" class="form-control" id="celular" name="celular" placeholder="Tu número de celular" required>
+                        <i class="bi bi-phone input-icon"></i>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" placeholder="tu@email.com" required>
+                        <i class="bi bi-envelope input-icon"></i>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input type="password" class="form-control" id="password" name="password" placeholder="Crear contraseña segura" required>
+                        <i class="bi bi-lock input-icon"></i>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">
+                        <i class="bi bi-shield-check me-2"></i>Crear Cuenta
+                    </button>
+                </form>
+                
+                <div class="divider"></div>
+                
+                <div class="text-center">
+                    <a href="{{ url_for('login') }}" class="login-link">
+                        <i class="bi bi-arrow-left-circle"></i>
+                        ¿Ya tienes cuenta? Inicia sesión
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Animación sutil en los inputs
+        document.querySelectorAll('.form-control').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.closest('.form-group').querySelector('.form-label').style.color = '#c9a96e';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.closest('.form-group').querySelector('.form-label').style.color = '#a0a0a0';
+            });
+        });
+    </script>
+</body>
+</html>

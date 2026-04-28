@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil | Luxury Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-card: #141414;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --border-color: #2a2a2a;
+            --accent-color: #c9a96e;
+            --accent-hover: #d4b87a;
+            --input-bg: #1e1e1e;
+            --danger-color: #dc3545;
+            --danger-hover: #c82333;
+            --success-color: #198754;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f0f0f 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Efecto de partículas de fondo */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 30% 40%, rgba(201, 169, 110, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 70% 60%, rgba(201, 169, 110, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Navbar personalizado */
+        .navbar-elegant {
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-color) 0%, #8b6914 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(201, 169, 110, 0.3);
+        }
+
+        .brand-logo i {
+            font-size: 20px;
+            color: #1a1a1a;
+        }
+
+        .brand-text {
+            font-size: 1.3rem;
+            font-weight: 300;
+            color: var(--text-primary);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .brand-text span {
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .welcome-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .welcome-text i {
+            color: var(--accent-color);
+            font-size: 1.2rem;
+        }
+
+        .user-name-highlight {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid var(--danger-color);
+            color: var(--danger-color);
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-logout:hover {
+            background: var(--danger-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        /* Contenido principal */
+        .main-content {
+            position: relative;
+            z-index: 1;
+            padding: 40px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Header de perfil */
+        .profile-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--accent-color) 0%, #8b6914 100%);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(201, 169, 110, 0.3);
+            position: relative;
+        }
+
+        .profile-avatar i {
+            font-size: 45px;
+            color: #1a1a1a;
+        }
+
+        .profile-avatar::after {
+            content: '';
+            position: absolute;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-color);
+            opacity: 0.3;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 0.3;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 0.3;
+            }
+        }
+
+        .profile-title {
+            font-size: 2rem;
+            font-weight: 300;
+            color: var(--text-primary);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .profile-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Card de información */
+        .info-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+            padding: 25px 30px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .card-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 2px;
+            background: var(--accent-color);
+        }
+
+        .card-header h4 {
+            color: var(--text-primary);
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 1.3rem;
+            margin: 0;
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        /* Lista de información */
+        .info-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .info-item:first-child {
+            padding-top: 0;
+        }
+
+        .info-item:hover {
+            background: rgba(201, 169, 110, 0.05);
+            border-radius: 12px;
+            padding-left: 25px;
+        }
+
+        .info-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--input-bg);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .info-item:hover .info-icon {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .info-icon i {
+            font-size: 1.2rem;
+            color: var(--accent-color);
+            transition: color 0.3s ease;
+        }
+
+        .info-item:hover .info-icon i {
+            color: #1a1a1a;
+        }
+
+        .info-content {
+            flex: 1;
+        }
+
+        .info-label {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* Badge de rol */
+        .role-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .role-admin {
+            background: rgba(201, 169, 110, 0.15);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+        }
+
+        .role-user {
+            background: rgba(160, 160, 160, 0.15);
+            color: var(--text-secondary);
+            border: 1px solid var(--text-secondary);
+        }
+
+        /* Botones de acción */
+        .action-buttons {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .btn-back {
+            background: transparent;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 10px 25px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-back:hover {
+            background: var(--accent-color);
+            color: #1a1a1a;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(201, 169, 110, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .navbar-right {
+                flex-direction: column;
+                gap: 10px;
+                width: 100%;
+            }
+
+            .btn-logout {
+                justify-content: center;
+                width: 100%;
+            }
+
+            .welcome-text {
+                justify-content: center;
+            }
+
+            .profile-avatar {
+                width: 80px;
+                height: 80px;
+            }
+
+            .profile-avatar i {
+                font-size: 35px;
+            }
+
+            .profile-title {
+                font-size: 1.5rem;
+            }
+
+            .card-body {
+                padding: 20px;
+            }
+
+            .info-item {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar elegante -->
+    <nav class="navbar-elegant">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">
+                <div class="brand-logo">
+                    <i class="bi bi-gem"></i>
+                </div>
+                <span class="brand-text">Luxury <span>Store</span></span>
+            </a>
+            <div class="navbar-right">
+                <span class="welcome-text">
+                    <i class="bi bi-person-circle"></i>
+                    Bienvenido, <span class="user-name-highlight">{{ usuario.nombre }}</span>
+                </span>
+                <a href="{{ url_for('logout') }}" class="btn-logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                    Cerrar Sesión
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenido principal -->
+    <div class="main-content">
+        <!-- Header de perfil -->
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <i class="bi bi-person"></i>
+            </div>
+            <h2 class="profile-title">Mi Perfil</h2>
+            <p class="profile-subtitle">Información Personal</p>
+        </div>
+
+        <!-- Card de información -->
+        <div class="info-card">
+            <div class="card-header">
+                <h4>Detalles de la Cuenta</h4>
+            </div>
+            <div class="card-body">
+                <ul class="info-list">
+                    <li class="info-item">
+                        <div class="info-icon">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Nombre Completo</div>
+                            <div class="info-value">{{ usuario.nombre }}</div>
+                        </div>
+                    </li>
+                    
+                    <li class="info-item">
+                        <div class="info-icon">
+                            <i class="bi bi-at"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Nombre de Usuario</div>
+                            <div class="info-value">{{ usuario.usuario }}</div>
+                        </div>
+                    </li>
+                    
+                    <li class="info-item">
+                        <div class="info-icon">
+                            <i class="bi bi-phone-fill"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Celular</div>
+                            <div class="info-value">{{ usuario.celular }}</div>
+                        </div>
+                    </li>
+                    
+                    <li class="info-item">
+                        <div class="info-icon">
+                            <i class="bi bi-envelope-fill"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Correo Electrónico</div>
+                            <div class="info-value">{{ usuario.email }}</div>
+                        </div>
+                    </li>
+                    
+                    <li class="info-item">
+                        <div class="info-icon">
+                            <i class="bi bi-shield-fill-check"></i>
+                        </div>
+                        <div class="info-content">
+                            <div class="info-label">Tipo de Cuenta</div>
+                            <div class="info-value">
+                                {% if usuario.es_admin %}
+                                    <span class="role-badge role-admin">
+                                        <i class="bi bi-star-fill me-1"></i>Administrador
+                                    </span>
+                                {% else %}
+                                    <span class="role-badge role-user">
+                                        <i class="bi bi-person-check-fill me-1"></i>Usuario Normal
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+                
+                <!-- Botones de acción -->
+                <div class="action-buttons">
+                    <a href="/" class="btn-back">
+                        <i class="bi bi-arrow-left"></i>
+                        Volver al Inicio
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Animación sutil al hacer scroll
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar-elegant');
+            if (window.scrollY > 50) {
+                navbar.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.7)';
+            } else {
+                navbar.style.boxShadow = '0 5px 20px rgba(0, 0, 0, 0.5)';
+            }
+        });
+        
+        // Animación de entrada para los items
+        document.addEventListener('DOMContentLoaded', function() {
+            const infoItems = document.querySelectorAll('.info-item');
+            infoItems.forEach((item, index) => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateX(-20px)';
+                item.style.transition = `all 0.5s ease ${index * 0.1}s`;
+                
+                setTimeout(() => {
+                    item.style.opacity = '1';
+                    item.style.transform = 'translateX(0)';
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>
