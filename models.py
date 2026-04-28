@@ -24,3 +24,58 @@ class Usuario(UserMixin, db.Model):
     
     def __repr__(self):
         return f'<Usuario {self.usuario}>'
+
+
+class Categoria(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(100), nullable=False, unique=True)
+    descripcion = db.Column(db.Text)
+    fecha_creacion = db.Column(db.DateTime, default=datetime.utcnow)
+    productos = db.relationship('Producto', backref='categoria', lazy=True)
+    
+    def __init__(self, nombre, descripcion=""):
+        self.nombre = nombre
+        self.descripcion = descripcion
+    
+    def __repr__(self):
+        return f'<Categoria {self.nombre}>'
+
+
+class Producto(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(200), nullable=False)
+    sku = db.Column(db.String(50), unique=True, nullable=False)
+    descripcion = db.Column(db.Text)
+    precio = db.Column(db.Float, nullable=False)
+    stock = db.Column(db.Integer, default=0)
+    stock_minimo = db.Column(db.Integer, default=5)
+    categoria_id = db.Column(db.Integer, db.ForeignKey('categoria.id'), nullable=False)
+    fecha_creacion = db.Column(db.DateTime, default=datetime.utcnow)
+    fecha_actualizacion = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    def __init__(self, nombre, sku, precio, stock, categoria_id, descripcion="", stock_minimo=5):
+        self.nombre = nombre
+        self.sku = sku
+        self.precio = precio
+        self.stock = stock
+        self.categoria_id = categoria_id
+        self.descripcion = descripcion
+        self.stock_minimo = stock_minimo
+    
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'nombre': self.nombre,
+            'sku': self.sku,
+            'descripcion': self.descripcion,
+            'precio': self.precio,
+            'stock': self.stock,
+            'stock_minimo': self.stock_minimo,
+            'categoria': self.categoria.nombre,
+            'categoria_id': self.categoria_id,
+            'fecha_creacion': self.fecha_creacion.strftime('%Y-%m-%d %H:%M:%S'),
+            'fecha_actualizacion': self.fecha_actualizacion.strftime('%Y-%m-%d %H:%M:%S')
+        }
+    
+    def __repr__(self):
+        return f'<Producto {self.nombre}>'

@@ -2,7 +2,8 @@ from flask import Flask, render_template, request, redirect, url_for, flash, jso
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 import bcrypt
-from models import db, Usuario
+from models import db, Usuario, Producto, Categoria
+from datetime import datetime
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'tu_clave_secreta_aqui_cambiala'
@@ -29,9 +30,109 @@ def hash_password(password):
 def verify_password(password, password_hash):
     return bcrypt.checkpw(password.encode('utf-8'), password_hash.encode('utf-8'))
 
-# Crear tablas y usuario admin por defecto
+# Función para crear categorías por defecto
+def crear_categorias_default():
+    categorias_default = [
+        {'nombre': 'Relojes', 'descripcion': 'Relojes de lujo y alta gama'},
+        {'nombre': 'Bolsos', 'descripcion': 'Bolsos y carteras de diseñador'},
+        {'nombre': 'Accesorios', 'descripcion': 'Accesorios de moda premium'},
+        {'nombre': 'Joyería', 'descripcion': 'Joyas finas y exclusivas'},
+        {'nombre': 'Perfumes', 'descripcion': 'Fragancias de lujo'},
+        {'nombre': 'Ropa', 'descripcion': 'Prendas de diseñador'},
+        {'nombre': 'Calzado', 'descripcion': 'Zapatos de lujo'},
+        {'nombre': 'Tecnología', 'descripcion': 'Gadgets premium'}
+    ]
+    
+    for cat_data in categorias_default:
+        if not Categoria.query.filter_by(nombre=cat_data['nombre']).first():
+            categoria = Categoria(
+                nombre=cat_data['nombre'],
+                descripcion=cat_data['descripcion']
+            )
+            db.session.add(categoria)
+    db.session.commit()
+
+# Función para crear productos de ejemplo
+def crear_productos_ejemplo():
+    if Producto.query.count() == 0:
+        categorias = Categoria.query.all()
+        if categorias:
+            productos_ejemplo = [
+                {
+                    'nombre': 'Rolex Submariner',
+                    'sku': 'RLX-001',
+                    'precio': 12500,
+                    'stock': 15,
+                    'categoria': 'Relojes',
+                    'descripcion': 'Reloj de lujo automático resistente al agua',
+                    'stock_minimo': 3
+                },
+                {
+                    'nombre': 'Bolso Gucci Marmont',
+                    'sku': 'GCC-002',
+                    'precio': 2800,
+                    'stock': 8,
+                    'categoria': 'Bolsos',
+                    'descripcion': 'Bolso de piel italiana con doble G',
+                    'stock_minimo': 2
+                },
+                {
+                    'nombre': 'Gafas Tom Ford',
+                    'sku': 'TF-003',
+                    'precio': 450,
+                    'stock': 3,
+                    'categoria': 'Accesorios',
+                    'descripcion': 'Gafas de sol premium con protección UV',
+                    'stock_minimo': 5
+                },
+                {
+                    'nombre': 'Collar Tiffany & Co.',
+                    'sku': 'TFC-004',
+                    'precio': 8900,
+                    'stock': 25,
+                    'categoria': 'Joyería',
+                    'descripcion': 'Collar de plata esterlina con diamantes',
+                    'stock_minimo': 3
+                },
+                {
+                    'nombre': 'Perfume Chanel No. 5',
+                    'sku': 'CH-005',
+                    'precio': 350,
+                    'stock': 50,
+                    'categoria': 'Perfumes',
+                    'descripcion': 'Fragancia icónica para mujer',
+                    'stock_minimo': 10
+                },
+                {
+                    'nombre': 'Reloj Cartier Tank',
+                    'sku': 'CRT-006',
+                    'precio': 15000,
+                    'stock': 7,
+                    'categoria': 'Relojes',
+                    'descripcion': 'Reloj rectangular de oro 18k',
+                    'stock_minimo': 2
+                }
+            ]
+            
+            for prod_data in productos_ejemplo:
+                categoria = Categoria.query.filter_by(nombre=prod_data['categoria']).first()
+                if categoria:
+                    producto = Producto(
+                        nombre=prod_data['nombre'],
+                        sku=prod_data['sku'],
+                        precio=prod_data['precio'],
+                        stock=prod_data['stock'],
+                        categoria_id=categoria.id,
+                        descripcion=prod_data.get('descripcion', ''),
+                        stock_minimo=prod_data.get('stock_minimo', 5)
+                    )
+                    db.session.add(producto)
+            db.session.commit()
+
+# Crear tablas y datos iniciales
 with app.app_context():
     db.create_all()
+    
     # Crear usuario admin si no existe
     admin = Usuario.query.filter_by(usuario='admin').first()
     if not admin:
@@ -47,6 +148,12 @@ with app.app_context():
         db.session.add(admin)
         db.session.commit()
         print("Usuario admin creado: usuario='admin', contraseña='admin123'")
+    
+    # Crear categorías por defecto
+    crear_categorias_default()
+    
+    # Crear productos de ejemplo
+    crear_productos_ejemplo()
 
 # Ruta principal
 @app.route('/')
@@ -135,6 +242,219 @@ def dashboard():
     
     usuarios = Usuario.query.all()
     return render_template('dashboard.html', usuarios=usuarios)
+
+# ==================== RUTAS DEL INVENTARIO ====================
+
+# Página principal del inventario
+@app.route('/inventario')
+@login_required
+def inventario():
+    if not current_user.es_admin:
+        flash('Acceso denegado. Se requieren permisos de administrador', 'error')
+        return redirect(url_for('perfil'))
+    
+    productos = Producto.query.all()
+    categorias = Categoria.query.all()
+    
+    # Estadísticas
+    total_productos = len(productos)
+    valor_inventario = sum(p.precio * p.stock for p in productos)
+    stock_bajo = len([p for p in productos if p.stock <= p.stock_minimo])
+    total_categorias = len(categorias)
+    
+    stats = {
+        'total_productos': total_productos,
+        'valor_inventario': valor_inventario,
+        'stock_bajo': stock_bajo,
+        'total_categorias': total_categorias
+    }
+    
+    return render_template('inventario.html', productos=productos, categorias=categorias, stats=stats)
+
+# API: Obtener todos los productos
+@app.route('/api/productos', methods=['GET'])
+@login_required
+def obtener_productos():
+    if not current_user.es_admin:
+        return jsonify({'error': 'Acceso denegado'}), 403
+    
+    productos = Producto.query.all()
+    return jsonify([producto.to_dict() for producto in productos])
+
+# API: Obtener un producto por ID
+@app.route('/api/productos/<int:producto_id>', methods=['GET'])
+@login_required
+def obtener_producto(producto_id):
+    if not current_user.es_admin:
+        return jsonify({'error': 'Acceso denegado'}), 403
+    
+    producto = Producto.query.get_or_404(producto_id)
+    return jsonify(producto.to_dict())
+
+# API: Crear un nuevo producto
+@app.route('/api/productos', methods=['POST'])
+@login_required
+def crear_producto():
+    if not current_user.es_admin:
+        return jsonify({'error': 'Acceso denegado'}), 403
+    
+    data = request.json
+    
+    # Validar campos requeridos
+    required_fields = ['nombre', 'sku', 'precio', 'stock', 'categoria_id']
+    for field in required_fields:
+        if field not in data:
+            return jsonify({'error': f'Campo {field} requerido'}), 400
+    
+    # Verificar SKU único
+    if Producto.query.filter_by(sku=data['sku']).first():
+        return jsonify({'error': 'El SKU ya existe'}), 400
+    
+    # Verificar categoría
+    categoria = Categoria.query.get(data['categoria_id'])
+    if not categoria:
+        return jsonify({'error': 'Categoría no válida'}), 400
+    
+    producto = Producto(
+        nombre=data['nombre'],
+        sku=data['sku'],
+        precio=float(data['precio']),
+        stock=int(data['stock']),
+        categoria_id=int(data['categoria_id']),
+        descripcion=data.get('descripcion', ''),
+        stock_minimo=int(data.get('stock_minimo', 5))
+    )
+    
+    db.session.add(producto)
+    db.session.commit()
+    
+    return jsonify({
+        'mensaje': 'Producto creado exitosamente',
+        'producto': producto.to_dict()
+    }), 201
+
+# API: Actualizar un producto
+@app.route('/api/productos/<int:producto_id>', methods=['PUT'])
+@login_required
+def actualizar_producto(producto_id):
+    if not current_user.es_admin:
+        return jsonify({'error': 'Acceso denegado'}), 403
+    
+    producto = Producto.query.get_or_404(producto_id)
+    data = request.json
+    
+    # Actualizar campos
+    if 'nombre' in data:
+        producto.nombre = data['nombre']
+    if 'sku' in data:
+        # Verificar que el nuevo SKU no exista
+        existente = Producto.query.filter_by(sku=data['sku']).first()
+        if existente and existente.id != producto.id:
+            return jsonify({'error': 'El SKU ya existe'}), 400
+        producto.sku = data['sku']
+    if 'precio' in data:
+        producto.precio = float(data['precio'])
+    if 'stock' in data:
+        producto.stock = int(data['stock'])
+    if 'categoria_id' in data:
+        if not Categoria.query.get(data['categoria_id']):
+            return jsonify({'error': 'Categoría no válida'}), 400
+        producto.categoria_id = int(data['categoria_id'])
+    if 'descripcion' in data:
+        producto.descripcion = data['descripcion']
+    if 'stock_minimo' in data:
+        producto.stock_minimo = int(data['stock_minimo'])
+    
+    producto.fecha_actualizacion = datetime.utcnow()
+    db.session.commit()
+    
+    return jsonify({
+        'mensaje': 'Producto actualizado exitosamente',
+        'producto': producto.to_dict()
+    })
+
+# API: Eliminar un producto
+@app.route('/api/productos/<int:producto_id>', methods=['DELETE'])
+@login_required
+def eliminar_producto(producto_id):
+    if not current_user.es_admin:
+        return jsonify({'error': 'Acceso denegado'}), 403
+    
+    producto = Producto.query.get_or_404(producto_id)
+    
+    db.session.delete(producto)
+    db.session.commit()
+    
+    return jsonify({'mensaje': 'Producto eliminado exitosamente'})
+
+# API: Obtener todas las categorías
+@app.route('/api/categorias', methods=['GET'])
+@login_required
+def obtener_categorias():
+    if not current_user.es_admin:
+        return jsonify({'error': 'Acceso denegado'}), 403
+    
+    categorias = Categoria.query.all()
+    return jsonify([{
+        'id': c.id,
+        'nombre': c.nombre,
+        'descripcion': c.descripcion,
+        'total_productos': len(c.productos)
+    } for c in categorias])
+
+# API: Crear categoría
+@app.route('/api/categorias', methods=['POST'])
+@login_required
+def crear_categoria():
+    if not current_user.es_admin:
+        return jsonify({'error': 'Acceso denegado'}), 403
+    
+    data = request.json
+    
+    if 'nombre' not in data:
+        return jsonify({'error': 'Nombre de categoría requerido'}), 400
+    
+    if Categoria.query.filter_by(nombre=data['nombre']).first():
+        return jsonify({'error': 'La categoría ya existe'}), 400
+    
+    categoria = Categoria(
+        nombre=data['nombre'],
+        descripcion=data.get('descripcion', '')
+    )
+    
+    db.session.add(categoria)
+    db.session.commit()
+    
+    return jsonify({
+        'mensaje': 'Categoría creada exitosamente',
+        'categoria': {
+            'id': categoria.id,
+            'nombre': categoria.nombre,
+            'descripcion': categoria.descripcion
+        }
+    }), 201
+
+# API: Estadísticas del inventario
+@app.route('/api/inventario/stats', methods=['GET'])
+@login_required
+def stats_inventario():
+    if not current_user.es_admin:
+        return jsonify({'error': 'Acceso denegado'}), 403
+    
+    productos = Producto.query.all()
+    categorias = Categoria.query.all()
+    
+    stats = {
+        'total_productos': len(productos),
+        'valor_inventario': sum(p.precio * p.stock for p in productos),
+        'stock_bajo': len([p for p in productos if p.stock <= p.stock_minimo]),
+        'total_categorias': len(categorias),
+        'productos_agotados': len([p for p in productos if p.stock == 0])
+    }
+    
+    return jsonify(stats)
+
+# ==================== FIN RUTAS DEL INVENTARIO ====================
 
 # API Endpoint para crear usuario (desde dashboard)
 @app.route('/api/usuarios', methods=['POST'])
