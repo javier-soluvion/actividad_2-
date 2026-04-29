@@ -692,10 +692,10 @@
                 <span class="brand-text">Luxury <span>Store</span></span>
             </a>
             <div class="navbar-right">
-                <div class="welcome-text">
-                    <i class="bi bi-person-circle"></i>
-                    Bienvenido, <span class="user-name-highlight">{{ current_user.nombre }}</span>
-                </div>
+    <div class="welcome-text">
+        <i class="bi bi-person-circle"></i>
+        Bienvenido, <span class="user-name-highlight">{{ current_user.nombre }}</span>
+    </div>
                 <a href="/perfil" style="color: var(--text-secondary); text-decoration: none; font-size: 1.2rem;" title="Mi Perfil">
                     <i class="bi bi-person"></i>
                 </a>
@@ -704,6 +704,35 @@
                     Cerrar Sesión
                 </a>
             </div>
+             <!-- Botón de Inventario (NUEVO) -->
+    <a href="{{ url_for('inventario') }}" style="
+        background: linear-gradient(135deg, var(--accent-color) 0%, #8b6914 100%);
+        color: #1a1a1a;
+        padding: 8px 20px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+    " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 5px 15px rgba(201, 169, 110, 0.3)';"
+       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+        <i class="bi bi-box-seam"></i>
+        Inventario
+    </a>
+    
+    <a href="/perfil" style="color: var(--text-secondary); text-decoration: none; font-size: 1.2rem;" title="Mi Perfil">
+        <i class="bi bi-person"></i>
+    </a>
+    <a href="{{ url_for('logout') }}" class="btn-logout">
+        <i class="bi bi-box-arrow-right"></i>
+        Cerrar Sesión
+    </a>
+</div>
         </div>
     </nav>
 
